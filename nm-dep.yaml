@@ -1,0 +1,72 @@
+# Taken from protonvpn's yaml which then takes it from here:
+# https://github.com/flathub/org.gnome.NetworkDisplays/blob/5a3369d04e32ccd092e42463de5171f473a8601d/org.gnome.NetworkDisplays.json#LL177C11-L230C11
+# Further edits by fluoriteByte
+name: NetworkManager
+buildsystem: meson
+config-opts:
+  - -Dsystemdsystemunitdir=no
+  - -Ddbus_conf_dir=/app/etc/dbus-1/system.d
+  - -Diptables=/usr/bin/true
+  - -Ddnsmasq=/usr/bin/true
+  - -Dsession_tracking=no
+  - -Dselinux=false
+  - -Dsystemd_journal=false
+  - -Dlibaudit=no
+  - -Dwext=false
+  - -Dwifi=false
+  - -Dppp=false
+  - -Dmodem_manager=false
+  - -Dovs=false
+  - -Dnmcli=false
+  - -Dnmtui=false
+  # We need introspection
+  - -Dintrospection=true
+  - -Dvapi=false
+  - -Ddocs=false
+  - -Dtests=no
+  # i think WE WANT THIS!!!! ↓↓↓↓↓↓
+  - -Dfirewalld_zone=true 
+  - -Dlibpsl=false
+  - -Dqt=false
+  - -Dnm_cloud_setup=false
+  - -Dnbft=false
+cleanup:
+  - /sbin
+  - /etc
+  - /include
+  - /lib/pkgconfig
+  - /libexec
+  - /var
+  - /share/bash-completion
+  - /share/doc
+sources:
+  - type: git
+    url: https://gitlab.freedesktop.org/NetworkManager/NetworkManager.git
+    tag: 1.56.1
+    commit: b829f838fc5d8c93437faa5db44a5396b67893de
+    x-checker-data:
+      type: anitya
+      project-id: 21197
+      stable-only: true
+      tag-template: $version
+      versions:
+        # Lets just avoid any nasty surprises
+        <: 1.57.0
+modules:
+- name: libndp
+  buildsystem: autotools
+  cleanup:
+  - "/bin"
+  - "/include"
+  - "/lib/pkgconfig"
+  - "/share/man"
+  sources:
+  - type: archive
+    url: https://github.com/jpirko/libndp/archive/v1.9.tar.gz
+    sha256: e564f5914a6b1b799c3afa64c258824a801c1b79a29e2fe6525b682249c65261
+    x-checker-data:
+      type: anitya
+      project-id: 14944
+      stable-only: true
+      url-template: https://github.com/jpirko/libndp/archive/v$version.tar.gz
+
